@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>WFM Web</title>
+<style>
+body { font-family: Arial; background:#0b1a2a; color:white; text-align:center; }
+button { padding:10px; margin:5px; }
+.card { background:#1e2f45; margin:10px; padding:10px; border-radius:10px; }
+</style>
+</head>
+<body><h1>⚽ WFM WEB</h1><div id="menu">
+<button onclick="showMarket()">이적시장</button>
+<button onclick="showTeam()">팀관리</button>
+<button onclick="playMatch()">경기</button>
+</div><div id="content"></div><script>
+let club = {
+    money: 1000,
+    players: [],
+    points: 0
+};
+
+function randomPlayer(){
+    return {
+        name: "선수" + Math.floor(Math.random()*1000),
+        atk: Math.floor(Math.random()*100),
+        def: Math.floor(Math.random()*100),
+        price: Math.floor(Math.random()*500)
+    }
+}
+
+function showMarket(){
+    let html = `<h2>이적시장 (돈: ${club.money})</h2>`;
+
+    for(let i=0;i<10;i++){
+        let p = randomPlayer();
+        html += `
+        <div class="card">
+        ${p.name}<br>
+        공격:${p.atk} 수비:${p.def}<br>
+        가격:${p.price}<br>
+        <button onclick='buy(${JSON.stringify(p)})'>영입</button>
+        </div>`;
+    }
+
+    html += `<button onclick='back()'>뒤로</button>`;
+    document.getElementById("content").innerHTML = html;
+}
+
+function buy(p){
+    if(club.money >= p.price){
+        club.money -= p.price;
+        club.players.push(p);
+        alert("영입 성공!");
+        showMarket();
+    } else {
+        alert("돈 부족");
+    }
+}
+
+function showTeam(){
+    let html = `<h2>내 팀 (포인트: ${club.points})</h2>`;
+
+    club.players.forEach(p=>{
+        html += `<div class='card'>${p.name} (${p.atk}/${p.def})</div>`;
+    });
+
+    html += `<button onclick='train()'>훈련</button>`;
+    html += `<button onclick='back()'>뒤로</button>`;
+
+    document.getElementById("content").innerHTML = html;
+}
+
+function train(){
+    club.players.forEach(p=>{
+        p.atk += Math.random()<0.5?1:0;
+        p.def += Math.random()<0.5?1:0;
+    });
+    alert("훈련 완료");
+    showTeam();
+}
+
+function playMatch(){
+    let score = Math.floor(Math.random()*4);
+    let concede = Math.floor(Math.random()*4);
+
+    let result = "";
+    if(score>concede){ club.points+=3; club.money+=200; result="승리" }
+    else if(score==concede){ club.points+=1; result="무승부" }
+    else result="패배";
+
+    document.getElementById("content").innerHTML = `
+    <h2>경기 결과</h2>
+    ${score} : ${concede} (${result})<br>
+    <button onclick='back()'>뒤로</button>`;
+}
+
+function back(){
+    document.getElementById("content").innerHTML = "";
+}
+</script></body>
+</html>QuickEdit
